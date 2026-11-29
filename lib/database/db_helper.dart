@@ -326,12 +326,43 @@ class DbHelper {
       ['$jour%'],
     );
 
+    final hier = DateTime.now()
+        .subtract(const Duration(days: 1))
+        .toIso8601String()
+        .substring(0, 10);
+    final ventesHier = await db.rawQuery(
+      'SELECT COALESCE(SUM(total), 0) AS total FROM ventes WHERE date LIKE ?',
+      ['$hier%'],
+    );
+
     return Statistiques(
+      ventesHier: ventesHier.first['total'] as int,
       nbProduits: produits.first['n'] as int,
       valeurStock: produits.first['valeur'] as int,
       nbAlertes: produits.first['alertes'] as int,
       ventesDuJour: ventes.first['total'] as int,
       nbVentesDuJour: ventes.first['n'] as int,
     );
+  }
+
+  /// Total des ventes de chacun des 7 derniers jours (du plus ancien à aujourd'hui).
+  Future<List<int>> ventesSemaine() async {
+    final db = await database;
+    final auj = DateTime.now();
+    final debut =
+        DateTime(auj.year, auj.month, auj.day).subtract(const Duration(days: 6));
+    final rows = await db.rawQuery('''
+      SELECT substr(date, 1, 10) AS jour, SUM(total) AS total
+      FROM ventes
+      WHERE date >= ?
+      GROUP BY jour
+    ''', [debut.toIso8601String()]);
+    final parJour = {
+      for (final r in rows) r['jour'] as String: r['total'] as int
+    };
+    return List.generate(7, (i) {
+      final d = debut.add(Duration(days: i));
+      return parJour[d.toIso8601String().substring(0, 10)] ?? 0;
+    });
   }
 }

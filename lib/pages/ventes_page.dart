@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../database/db_helper.dart';
 import '../models/ligne_vente.dart';
 import '../models/produit.dart';
+import '../services/notification_service.dart';
 import '../widgets/tahiry_widgets.dart';
 import 'liste_ventes_page.dart';
 
@@ -92,6 +93,9 @@ class _VentesPageState extends State<VentesPage> {
             ))
         .toList();
 
+    // Statut de chaque produit avant la vente, pour ne notifier que si ça empire.
+    final avant = {for (final id in ids) id: _connus[id]!};
+
     try {
       final venteId = await _db.creerVente(lignes);
       setState(() => _panier.clear());
@@ -103,6 +107,9 @@ class _VentesPageState extends State<VentesPage> {
         final p = await _db.obtenirProduit(id);
         if (p != null && p.enAlerte) {
           alertes.add('${p.nom} (${p.quantite} u.)');
+          if (p.statut.index > avant[id]!.statut.index) {
+            await NotificationService.instance.alerteStock(p);
+          }
         }
       }
       _message([

@@ -30,3 +30,31 @@ String heureFr(String iso) {
 
 /// 1 -> "#V0001"
 String numeroVente(int id) => '#V${id.toString().padLeft(4, '0')}';
+
+const _jours = [
+  'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'
+];
+const _mois = [
+  'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août',
+  'septembre', 'octobre', 'novembre', 'décembre'
+];
+
+/// "dimanche 29 novembre 2026"
+String dateLongue(DateTime d) =>
+    '${_jours[d.weekday - 1]} ${d.day} ${_mois[d.month - 1]} ${d.year}';
+
+/// "Lun", "Mar", ...
+String jourCourt(DateTime d) {
+  final j = _jours[d.weekday - 1];
+  return j[0].toUpperCase() + j.substring(1, 3);
+}
+
+/// 12500 -> "13k", 1200000 -> "1,2M"
+String abrege(int n) {
+  if (n >= 1000000) {
+    final v = n / 1000000;
+    return '${v.toStringAsFixed(v >= 10 ? 0 : 1).replaceAll('.', ',')}M';
+  }
+  if (n >= 1000) return '${(n / 1000).round()}k';
+  return '$n';
+}

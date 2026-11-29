@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'accueil_page.dart';
-import 'bientot_page.dart';
 import 'historique_page.dart';
 import 'produits_page.dart';
+import 'stock_page.dart';
 import 'ventes_page.dart';
 
 /// Écran principal avec la barre de navigation du bas :
@@ -24,7 +24,7 @@ class _ShellPageState extends State<ShellPage> {
         0 => AccueilPage(onAller: (i) => setState(() => _index = i)),
         1 => const ProduitsPage(),
         2 => const VentesPage(),
-        3 => const BientotPage(titre: 'Stock', icone: Icons.swap_horiz),
+        3 => const StockPage(),
         _ => const HistoriquePage(),
       };
 

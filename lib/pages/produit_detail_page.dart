@@ -4,6 +4,7 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../database/db_helper.dart';
 import '../models/produit.dart';
+import '../services/notification_service.dart';
 import '../widgets/tahiry_widgets.dart';
 import 'historique_page.dart';
 import 'produit_form_page.dart';
@@ -85,6 +86,11 @@ class _ProduitDetailPageState extends State<ProduitDetailPage> {
         quantite: int.tryParse(quantite.text) ?? 0,
         note: note.text.trim().isEmpty ? null : note.text.trim(),
       );
+      final avant = _produit;
+      if (type == 'sortie' && avant != null) {
+        await NotificationService.instance
+            .verifierApres(widget.produitId, avant);
+      }
       _charger();
     } on StockInsuffisantException catch (e) {
       _message(e.toString());
